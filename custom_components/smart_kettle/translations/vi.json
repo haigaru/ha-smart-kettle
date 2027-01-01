@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Chọn ấm",
+        "description": "Tìm thấy ấm trong Xiaomi Miot Auto. IP và token được lấy sang, không cần gõ lại.",
+        "data": {
+          "source": "Ấm",
+          "name": "Tên hiển thị"
+        }
+      },
+      "manual": {
+        "title": "Nhập thông tin ấm",
+        "description": "Cần IP trong mạng nhà và token của ấm.",
+        "data": {
+          "name": "Tên hiển thị",
+          "host": "Địa chỉ IP",
+          "token": "Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Đổi kết nối",
+        "description": "Để trống token nếu không đổi.",
+        "data": {
+          "host": "Địa chỉ IP",
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "bad_token": "Token phải đủ 32 ký tự gồm số và chữ a–f.",
+      "cannot_connect": "Không kết nối được. Kiểm tra ấm đã cắm điện, IP và token.",
+      "not_supported": "Thiết bị này không dùng bộ lệnh của ấm Yunmi đời cũ."
+    },
+    "abort": {
+      "already_configured": "Ấm này đã được thêm.",
+      "not_supported": "Thiết bị này không dùng bộ lệnh của ấm Yunmi đời cũ.",
+      "wrong_device": "Đây là một thiết bị khác, không phải ấm đang cấu hình.",
+      "reconfigure_successful": "Đã lưu kết nối mới."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "manual": "Nhập IP và token bằng tay"
+      }
+    }
+  },
+  "exceptions": {
+    "set_failed": {
+      "message": "Ấm không nhận nhiệt độ mới. Thử lại, hoặc kiểm tra ấm còn kết nối không."
+    },
+    "out_of_range": {
+      "message": "Chỉ đặt được nước ấm từ {min} đến {max} °C."
+    }
+  },
+  "entity": {
+    "water_heater": {
+      "kettle": {
+        "state": {
+          "normal": "Nước thường",
+          "warm": "Nước ấm",
+          "boiled": "Nước sôi",
+          "idle": "Đang chờ"
+        }
+      }
+    },
+    "sensor": {
+      "curr_tempe": {
+        "name": "Nhiệt độ nước"
+      },
+      "setup_tempe": {
+        "name": "Nhiệt độ đang đặt"
+      },
+      "tds": {
+        "name": "TDS nước ra"
+      },
+      "water_remain_time": {
+        "name": "Thời gian lưu nước"
+      },
+      "run_status": {
+        "name": "Mã trạng thái"
+      },
+      "drink_remind_time": {
+        "name": "Chu kỳ nhắc uống nước"
+      },
+      "drink_time_count": {
+        "name": "Số lần uống nước"
+      }
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose the kettle",
+        "description": "Found a kettle in Xiaomi Miot Auto. Its IP and token are copied for you.",
+        "data": {
+          "source": "Kettle",
+          "name": "Display name"
+        }
+      },
+      "manual": {
+        "title": "Kettle details",
+        "description": "You need the kettle's local IP address and token.",
+        "data": {
+          "name": "Display name",
+          "host": "IP address",
+          "token": "Token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the connection",
+        "description": "Leave the token empty to keep the current one.",
+        "data": {
+          "host": "IP address",
+          "token": "Token"
+        }
+      }
+    },
+    "error": {
+      "bad_token": "The token must be 32 characters, digits and a–f only.",
+      "cannot_connect": "Could not connect. Check that the kettle has power, and its IP and token.",
+      "not_supported": "This device does not use the older Yunmi kettle commands."
+    },
+    "abort": {
+      "already_configured": "This kettle is already added.",
+      "not_supported": "This device does not use the older Yunmi kettle commands.",
+      "wrong_device": "This is a different device, not the kettle being configured.",
+      "reconfigure_successful": "The new connection was saved."
+    }
+  },
+  "selector": {
+    "source": {
+      "options": {
+        "manual": "Enter the IP and token by hand"
+      }
+    }
+  },
+  "exceptions": {
+    "set_failed": {
+      "message": "The kettle did not accept the new temperature. Try again, or check that it is still connected."
+    },
+    "out_of_range": {
+      "message": "Warm water can only be set from {min} to {max} °C."
+    }
+  },
+  "entity": {
+    "water_heater": {
+      "kettle": {
+        "state": {
+          "normal": "Room temperature",
+          "warm": "Warm water",
+          "boiled": "Boiling water",
+          "idle": "Idle"
+        }
+      }
+    },
+    "sensor": {
+      "curr_tempe": {
+        "name": "Water temperature"
+      },
+      "setup_tempe": {
+        "name": "Current set temperature"
+      },
+      "tds": {
+        "name": "Outlet TDS"
+      },
+      "water_remain_time": {
+        "name": "Water storage time"
+      },
+      "run_status": {
+        "name": "Status code"
+      },
+      "drink_remind_time": {
+        "name": "Drink reminder interval"
+      },
+      "drink_time_count": {
+        "name": "Drink count"
+      }
+    }
+  }
+}
