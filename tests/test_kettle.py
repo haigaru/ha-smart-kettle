@@ -1,15 +1,17 @@
 """Ấm giả trả lời đúng như yunmi.kettle.r2 thật (đọc ngày 02/01/2027)."""
 
+import json
+import socket
+import threading
 from unittest.mock import patch
 
-from miio import DeviceException
 import pytest
 from homeassistant.config_entries import SOURCE_DHCP, ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-import custom_components.smart_kettle.water_heater  # noqa: F401
+from custom_components.smart_kettle import kettle as proto, water_heater  # noqa: F401
 
 DOMAIN, TOKEN, MAC = "smart_kettle", "0123456789abcdef" * 2, "aa:bb:cc:dd:ee:ff"
 E = "water_heater.am"
@@ -24,9 +26,9 @@ class Fake:
             "water_remain_time": 61, "drink_remind_time": 12, "drink_time_count": 0,
         }  # fmt: skip
 
-    def send(self, method, params=None, *a, **k):
+    def send(self, host, token, method, params):
         if not self.online:
-            raise DeviceException("timeout")
+            raise proto.KettleError("timeout")
         if method == "miIO.info":
             return {"model": "yunmi.kettle.r2", "mac": self.mac, "fw_ver": "2.1.3"}
         if method == "get_prop":
@@ -42,7 +44,7 @@ class Fake:
 def kettle(enable_custom_integrations):
     fake = Fake()
     with (
-        patch("miio.Device.send", side_effect=fake.send),
+        patch.object(proto, "request", side_effect=fake.send),
         patch("custom_components.smart_kettle.water_heater.CONFIRM_WAIT", 0),
     ):
         yield fake
@@ -161,3 +163,46 @@ async def test_dhcp_updates_ip(hass):
     assert (await start(hass, SOURCE_DHCP, data=info))["type"] == "abort"
     await hass.async_block_till_done()
     assert entry.data["host"] == "1.2.3.77"
+
+
+REQUEST = proto.request  # bản thật, trước khi fixture thay
+
+
+def test_wire_format(socket_enabled, kettle):
+    """Ấm thật tách tên theo dấu phẩy, không bỏ dấu cách."""
+    key = bytes.fromhex(TOKEN)
+    server = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    server.bind(("127.0.0.1", 0))
+    seen = []
+
+    def serve():
+        for _ in range(2):
+            data, peer = server.recvfrom(2048)
+            head = b"\x21\x31\x00\x20" + bytes(4) + b"\x01\x02\x03\x04" + b"\x00\x00\x10\x00"
+            if data == proto.HELLO:
+                server.sendto(head + bytes(16), peer)
+                continue
+            assert data[16:32] == proto._md5(data[:16] + key + data[32:])
+            assert int.from_bytes(data[2:4], "big") == len(data)
+            assert data[8:12] == b"\x01\x02\x03\x04"
+            text = proto.decrypt(key, data[32:]).rstrip(b"\0").decode()
+            seen.append(text)
+            names = [n.strip('"') for n in text.split("[")[1].split("]")[0].split(",")]
+            reply = {"id": json.loads(text)["id"], "result": [kettle.props.get(n, "error") for n in names]}
+            body = proto.encrypt(key, json.dumps(reply).encode() + b"\0")
+            server.sendto(head + bytes(16) + body, peer)
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    with patch.object(proto, "PORT", server.getsockname()[1]):
+        values = REQUEST("127.0.0.1", key, "get_prop", proto.PROPS)
+        assert values == [kettle.props[p] for p in proto.PROPS]
+        assert " " not in seen[0]
+    thread.join(2)
+    server.close()
+
+
+def test_silent_kettle(socket_enabled):
+    with patch.object(proto, "TIMEOUT", 0.05), patch.object(proto, "PORT", 9):
+        with pytest.raises(proto.KettleError):
+            REQUEST("127.0.0.1", bytes(16), "get_prop", [])
