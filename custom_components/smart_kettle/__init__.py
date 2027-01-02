@@ -6,7 +6,14 @@ from datetime import timedelta
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_MAC, CONF_MODEL, CONF_TOKEN, Platform
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_MAC,
+    CONF_MODEL,
+    CONF_SCAN_INTERVAL,
+    CONF_TOKEN,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.update_coordinator import (
@@ -15,7 +22,7 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
-from .const import DOMAIN
+from .const import DEFAULT_SCAN, DOMAIN
 from .kettle import Kettle, KettleError
 
 PLATFORMS = [Platform.SENSOR, Platform.WATER_HEATER]
@@ -31,7 +38,9 @@ class KettleCoordinator(DataUpdateCoordinator[dict[str, int]]):
             _LOGGER,
             config_entry=entry,
             name=entry.title,
-            update_interval=timedelta(seconds=30),
+            update_interval=timedelta(
+                seconds=entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN)
+            ),
         )
         self.kettle = Kettle(entry.data[CONF_HOST], entry.data[CONF_TOKEN])
 

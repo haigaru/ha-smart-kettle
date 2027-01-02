@@ -88,5 +88,16 @@
         "name": "Số lần uống nước"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tùy chọn",
+        "description": "Quét càng dày thì số liệu càng mới. 5 giây giúp nhận ra sớm lúc nước sôi đang chảy.",
+        "data": {
+          "scan_interval": "Thời gian quét"
+        }
+      }
+    }
   }
 }

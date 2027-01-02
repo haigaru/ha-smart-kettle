@@ -88,5 +88,16 @@
         "name": "Drink count"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "description": "A shorter interval gives fresher readings. 5 seconds helps notice early that boiling water is flowing.",
+        "data": {
+          "scan_interval": "Scan interval"
+        }
+      }
+    }
   }
 }

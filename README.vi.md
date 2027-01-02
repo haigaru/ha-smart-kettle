@@ -19,6 +19,7 @@ Các máy này dùng giao thức miIO cũ. Xiaomi Miot Auto hỏi theo kiểu MI
 - Ba cảm biến chẩn đoán, mặc định tắt: mã trạng thái, chu kỳ nhắc uống nước, số lần uống nước
 - Đặt nhiệt độ xong thì đọc lại để chắc máy đã nhận
 - Tự lấy IP và token từ Xiaomi Miot Auto nếu máy đã có ở đó
+- Chọn được thời gian quét từ 5 đến 300 giây (mặc định 30) trong phần **Cấu hình**
 - Tự cập nhật khi máy đổi IP, nếu Home Assistant thấy được DHCP của mạng nhà
 
 Chưa có: bật/tắt, khóa trẻ em, rót nước và đổi chế độ từ xa. Chưa tìm thấy lệnh tương ứng.

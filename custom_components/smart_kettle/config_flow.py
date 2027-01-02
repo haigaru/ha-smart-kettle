@@ -6,13 +6,26 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_MAC, CONF_MODEL, CONF_NAME, CONF_TOKEN
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.const import (
+    CONF_HOST,
+    CONF_MAC,
+    CONF_MODEL,
+    CONF_NAME,
+    CONF_SCAN_INTERVAL,
+    CONF_TOKEN,
+)
+from homeassistant.core import callback
 from homeassistant.helpers import selector as sel
 from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
-from .const import DOMAIN
+from .const import DEFAULT_SCAN, DOMAIN
 from .kettle import Kettle, KettleError, NotSupported
 
 MIOT = "xiaomi_miot"
@@ -22,6 +35,11 @@ TOKEN = sel.TextSelector(sel.TextSelectorConfig(type=sel.TextSelectorType.PASSWO
 
 class KettleConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> KettleOptionsFlow:
+        return KettleOptionsFlow()
 
     def _known(self) -> dict[str, dict[str, Any]]:
         """Ấm Yunmi đã khai báo bằng IP và token trong Xiaomi Miot Auto."""
@@ -159,3 +177,29 @@ class KettleConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(format_mac(info.macaddress))
         self._abort_if_unique_id_configured(updates={CONF_HOST: info.ip})
         return self.async_abort(reason="not_supported")
+
+
+class KettleOptionsFlow(OptionsFlowWithReload):
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(
+                data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
+            )
+        now = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN)
+        seconds = sel.NumberSelector(
+            sel.NumberSelectorConfig(
+                min=5,
+                max=300,
+                step=1,
+                unit_of_measurement="s",
+                mode=sel.NumberSelectorMode.BOX,
+            )
+        )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_SCAN_INTERVAL, default=now): seconds}
+            ),
+        )

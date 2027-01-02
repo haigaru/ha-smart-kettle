@@ -157,6 +157,16 @@ async def test_reconfigure(hass, kettle):
         assert entry.data["host"] == "1.2.3.9" and entry.data["token"] == TOKEN
 
 
+async def test_scan_interval(hass):
+    entry = await add(hass)
+    assert entry.runtime_data.update_interval.total_seconds() == 30
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(flow["flow_id"], {"scan_interval": 5})
+    await hass.async_block_till_done()
+    assert entry.options == {"scan_interval": 5}
+    assert entry.runtime_data.update_interval.total_seconds() == 5
+
+
 async def test_dhcp_updates_ip(hass):
     entry = await add(hass)
     info = DhcpServiceInfo(ip="1.2.3.77", hostname="k", macaddress=MAC.replace(":", ""))

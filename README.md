@@ -19,6 +19,7 @@ These machines speak the older miIO protocol. Xiaomi Miot Auto asks them in MIoT
 - Three diagnostic sensors, off by default: status code, drink reminder interval, drink count
 - Reads the setting back after a change to make sure the machine took it
 - Copies the IP and token from Xiaomi Miot Auto if the machine is already there
+- Scan interval from 5 to 300 seconds (default 30) under **Configure**
 - Follows IP changes when Home Assistant can see the network's DHCP traffic
 
 Not available: power, child lock, pouring and changing the mode remotely. No matching commands were found.
